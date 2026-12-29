@@ -8,7 +8,7 @@ This folder keeps only the documentation needed to understand and maintain the e
 - `contract.md` — external behavior, tool payload/result details, and UX guarantees
 - `remote-events.md` — local inter-extension event contract, bridge examples, and smoke-test steps
 - `architecture.md` — module boundaries and invariants
-- `releasing.md` — fork release line, local `semantic-release` flow, and verification steps
+- `releasing.md` — product versioning, local `semantic-release` flow, and verification steps
 
 ## Reading order
 

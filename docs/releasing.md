@@ -1,83 +1,52 @@
-# Releasing
+# Releasing @johnnywu/pi-ask
 
-This fork publishes `@johnnywu/pi-ask` on its own `fork-v*` release line, independent of upstream `@eko24ive/pi-ask`. Versions, tags, changelog entries, and GitHub releases never touch the upstream `v*` line.
+Publish locally from `main` in [jwu/pi-ask](https://github.com/jwu/pi-ask). The package keeps its npm name and uses `vX.Y.Z` tags starting at `v1.4.0`. Keep the original license, attribution, inherited tags and historical `fork-v*` releases intact. Fetch any upstream changes with `--no-tags`.
 
-## Release tooling
+## First product release
 
-Releases are cut by `semantic-release`, configured in `package.json`:
+The previous release was `fork-v1.0.5`. npm already contains 1.3.0, even though latest was 1.0.5. The highest inherited tag was v1.2.0. The first product version is prepared explicitly so semantic-release will not replay older commits. Skip this section once `v1.4.0` is published.
 
-- npm package: `@johnnywu/pi-ask`
-- tag format: `fork-v${version}`
-- changelog: `CHANGELOG.md`
-- release commit: `chore(release): ${version} [skip ci]`
+Before tagging, run the checks below. Confirm that neither npm nor origin already has the target version, the changelog covers only this transition and the committed package version is `1.4.0`. On a clean, approved release commit, run the following once.
 
-Version bumps come from conventional commits since the last `fork-v*` tag:
-
-- `fix:` → patch
-- `feat:` → minor
-- `BREAKING CHANGE:` → major
-- `docs:`, `chore:`, `test:`, `refactor:` → no release on their own
-
-## Who runs it
-
-Releases run **locally**, not in CI. `.github/workflows/release.yml` only fires through a `workflow_run` hook on the upstream repository, so pushes to this fork produce no Actions run and no automatic publish.
-
-## Prerequisites
-
-```bash
-git switch main && git pull
-git status --porcelain     # must be empty
-npm whoami                 # must print the npm account that owns @johnnywu/pi-ask
-gh auth status             # must show a token with repo scope
+```sh
+git tag -a v1.4.0 -m "Release 1.4.0"
+git push --atomic origin main v1.4.0
+npm publish --access public
+gh release create v1.4.0 --repo jwu/pi-ask --verify-tag --title v1.4.0 --notes "Start independent product releases under @johnnywu/pi-ask. Existing installations keep the same npm source."
 ```
 
-## Release steps
+## Checks
 
-1. Merge the change set to `main` with a conventional commit message (use `pnpm commit` or an equivalent conventional message).
-2. Run the validation gate:
+Use Node 24 and npm 11. Check the remote URL, local credentials and package contents. The inherited publishing workflow is restricted to the original repository.
 
-   ```bash
-   pnpm format
-   pnpm typecheck
-   pnpm test
-   ```
+```sh
+git status -sb
+git remote get-url origin
+git fetch origin main --tags
+npm whoami
+gh auth status
+npm view @johnnywu/pi-ask versions dist-tags --json
+pnpm check:ci\npnpm typecheck\npnpm test
+npm pack --dry-run
+```
 
-3. Push `main`:
+## Subsequent releases
 
-   ```bash
-   git push origin main
-   ```
+Run the checks above. Only proceed from a clean branch that contains the first product tag. Conventional commits determine the bump. Use `fix:` or `perf:` for patches, `feat:` for minor releases and a breaking change footer for major releases.
 
-4. Cut the release from `main`:
+```sh
+git merge-base --is-ancestor v1.4.0 HEAD || exit 1
+git push origin main
+GITHUB_TOKEN="$(gh auth token)" npm run release -- --no-ci --dry-run
+```
 
-   ```bash
-   GITHUB_TOKEN="$(gh auth token)" pnpm exec semantic-release --no-ci
-   ```
+Review the previous tag, new version, commit range and notes. If the preview includes earlier history, stop and check the fetched tags. After approval, run the release and verify the result.
 
-   `--no-ci` is required: `semantic-release` only publishes for real when it believes it runs in CI, and a local run without that flag stops after a dry-run of the same steps. `GITHUB_TOKEN` is required for tagging, pushing the release commit, and creating the GitHub release; npm authentication comes from the local `~/.npmrc` token.
+```sh
+GITHUB_TOKEN="$(gh auth token)" npm run release -- --no-ci
+npm view @johnnywu/pi-ask version dist-tags
+gh release list --repo jwu/pi-ask --limit 3
+git status -sb
+```
 
-5. Verify the release:
-
-   ```bash
-   npm view @johnnywu/pi-ask version dist-tags
-   git tag --list 'fork-v*' | tail -3
-   gh release list --limit 3
-   git log --oneline -2
-   ```
-
-## Expected outcome
-
-One `semantic-release` run should leave the repo with:
-
-- a bumped `package.json` version and a new `CHANGELOG.md` section
-- a `chore(release): X.Y.Z [skip ci]` commit on `main`
-- a `fork-vX.Y.Z` tag and matching GitHub release
-- the new version published to npm with the `latest` dist-tag
-
-## Rules
-
-- do not hand-edit `package.json` versions or `CHANGELOG.md` entries for a release
-- do not run `npm publish` directly; `semantic-release` owns tagging, changelog, and GitHub release creation
-- do not release from a dirty tree or an unpushed branch
-- `release.provenance` stays `false`; publishing from a laptop cannot attest a build
-- if a publish fails after the release commit landed, fix forward with a new conventional commit instead of rewriting `main`
+Semantic-release updates the version and changelog and publishes to npm and GitHub. Keep provenance disabled for local publishing. If one step fails, check the remote tag, GitHub release and npm version before recovering only the missing step. Registry processing can delay visibility.

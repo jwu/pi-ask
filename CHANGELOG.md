@@ -1,3 +1,7 @@
+## 1.4.0
+
+- @johnnywu/pi-ask now follows its own product release schedule with standard `vX.Y.Z` tags. The npm package name stays the same. Settings, key bindings and saved answers carry over.
+
 ## [1.0.5](https://github.com/jwu/pi-ask/compare/fork-v1.0.4...fork-v1.0.5) (2026-12-29)
 
 

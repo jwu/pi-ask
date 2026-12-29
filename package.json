@@ -1,6 +1,6 @@
 {
   "name": "@johnnywu/pi-ask",
-  "version": "1.0.5",
+  "version": "1.4.0",
   "description": "Pi package that adds an interactive ask_user clarification tool.",
   "license": "MIT",
   "type": "module",
@@ -40,7 +40,7 @@
     "fix": "ultracite fix",
     "commit": "cz",
     "commitlint": "commitlint",
-    "release": "semantic-release"
+    "release": "git merge-base --is-ancestor v1.4.0 HEAD && semantic-release"
   },
   "pi": {
     "extensions": [
@@ -56,7 +56,7 @@
     "branches": [
       "main"
     ],
-    "tagFormat": "fork-v${version}",
+    "tagFormat": "v${version}",
     "plugins": [
       "@semantic-release/commit-analyzer",
       "@semantic-release/release-notes-generator",

@@ -60,7 +60,7 @@ Conventional commit types matter because releases are generated automatically fr
 
 ## Releasing
 
-Maintainers publish this fork from a local checkout, on the `fork-v*` line, using `semantic-release`. See `docs/releasing.md` for the prerequisites, the exact command, and the verification steps.
+Maintainers publish `@johnnywu/pi-ask` locally with `semantic-release` and `vX.Y.Z` tags. See `docs/releasing.md` for the prerequisites, the exact command, and the verification steps.
 
 ## Scope of changes
 

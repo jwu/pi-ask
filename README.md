@@ -2,10 +2,10 @@
 
 # @johnnywu/pi-ask
 
-> Personal fork of [@eko24ive/pi-ask](https://github.com/eko24ive/pi-ask). Releases here follow an independent `fork-v*` version line; the publish flow is documented in [`docs/releasing.md`](docs/releasing.md).
+Independently maintained by [jwu](https://github.com/jwu), based on [@eko24ive/pi-ask](https://github.com/eko24ive/pi-ask).
 
 [![npm downloads](https://badgen.net/npm/dm/@johnnywu/pi-ask)](https://www.npmjs.com/package/@johnnywu/pi-ask)
-[![last commit](https://badgen.net/github/last-commit/jwu/pi-ask?v=85b02df)](https://github.com/jwu/pi-ask/commits/main)
+[![last commit](https://badgen.net/github/last-commit/jwu/pi-ask?v=fd57897)](https://github.com/jwu/pi-ask/commits/main)
 [![stars](https://badgen.net/github/stars/jwu/pi-ask)](https://github.com/jwu/pi-ask/stargazers)
 
 > [!IMPORTANT]
@@ -287,13 +287,13 @@ Recommended flow:
 pnpm commit
 ```
 
-Releases are cut locally with `semantic-release` on the `fork-v*` line; see [`docs/releasing.md`](docs/releasing.md) for the full flow.
+Releases are cut locally with `semantic-release` with `vX.Y.Z` tags; see [`docs/releasing.md`](docs/releasing.md) for the full flow.
 
 ## Project layout
 
 - `src/` — TypeScript extension implementation
 - `tests/` — behavior-focused tests
-- `docs/` — small docs set for contract, architecture, and the fork release flow
+- `docs/` — small docs set for contract, architecture, and the release process
 - `docs/media/` — repository-only README media assets
 
 ## Documentation
