@@ -1,3 +1,10 @@
+## [1.0.5](https://github.com/jwu/pi-ask/compare/fork-v1.0.4...fork-v1.0.5) (2026-12-29)
+
+
+### Performance Improvements
+
+* reuse markdown rendering and index pending requests per branch scan ([9c14751](https://github.com/jwu/pi-ask/commit/9c14751f1fcf18950b2f2e62fa9051ac99a03707))
+
 ## [1.0.4](https://github.com/jwu/pi-ask/compare/fork-v1.0.3...fork-v1.0.4) (2026-11-25)
 
 
