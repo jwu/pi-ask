@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { initTheme } from "@earendil-works/pi-coding-agent";
-import { visibleWidth } from "@earendil-works/pi-tui";
+import { Markdown, visibleWidth } from "@earendil-works/pi-tui";
 import { DEFAULT_ASK_CONFIG } from "../src/config/defaults.ts";
 import {
 	renderEditorBlock,
@@ -44,6 +44,31 @@ test("preview pane renders Markdown tables and keeps the box within its width", 
 	assert(
 		lines.every((line) => !(line.includes("##") || line.includes("| --- |")))
 	);
+});
+
+test("preview reuses Markdown only for unchanged option, width and theme", (t) => {
+	initTheme("dark", false);
+	const render = t.mock.method(Markdown.prototype, "render");
+	const option = { label: "选择", preview: "## 中文预览" };
+	const theme = { ...mockTheme(), colors: {} };
+	const draw = (width = 40) =>
+		renderPreviewPaneContent(option, theme as never, width);
+	const first = draw();
+	assert.deepEqual(draw(), first);
+	assert.equal(render.mock.callCount(), 1);
+	assert.notDeepEqual(draw(28), first);
+	option.preview = "## Changed";
+	assert(draw(28).some((line) => line.includes("Changed")));
+	assert.equal(render.mock.callCount(), 3);
+	initTheme("light", false);
+	theme.colors = {};
+	const light = draw(28);
+	assert.equal(render.mock.callCount(), 4);
+	assert.deepEqual(
+		light,
+		renderPreviewPaneContent({ ...option }, theme as never, 28)
+	);
+	assert.equal(render.mock.callCount(), 5);
 });
 
 test("renderEditorBlock strips editor borders", () => {

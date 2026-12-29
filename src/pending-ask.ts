@@ -4,7 +4,7 @@ import type {
 	ExtensionContext,
 	SessionEntry,
 } from "@earendil-works/pi-coding-agent";
-import { findPayloadForSourceEntry } from "./ask-payload-store.ts";
+import { createPayloadLookup } from "./ask-payload-store.ts";
 import { parseAskToolParams } from "./ask-tool-params.ts";
 import type { AskParams } from "./types.ts";
 
@@ -28,6 +28,7 @@ export function findPendingAskToolCall(
 ): PendingAskToolCall | undefined {
 	const branch = ctx.sessionManager.getBranch();
 	const resolvedToolCallIds = collectResolvedToolCallIds(branch);
+	let lookup: ReturnType<typeof createPayloadLookup> | undefined;
 
 	for (let entryIndex = branch.length - 1; entryIndex >= 0; entryIndex--) {
 		const toolCall = findUnresolvedAskToolCall(
@@ -38,7 +39,10 @@ export function findPendingAskToolCall(
 			continue;
 		}
 
-		const params = resolvePendingAskParams(ctx, toolCall);
+		lookup ??= createPayloadLookup(branch, "tool");
+		const params =
+			lookup(toolCall.id)?.params ??
+			parseAskToolParams(toolCall.arguments).params;
 		if (params) {
 			return { params, toolCallId: toolCall.id };
 		}
@@ -90,18 +94,6 @@ function findUnresolvedAskToolCall(
 		}
 	}
 	return;
-}
-
-function resolvePendingAskParams(
-	ctx: Pick<ExtensionContext, "sessionManager">,
-	toolCall: ToolCall
-): AskParams | undefined {
-	const persistedPayload = findPayloadForSourceEntry(ctx, toolCall.id, "tool");
-	if (persistedPayload) {
-		return persistedPayload.params;
-	}
-
-	return parseAskToolParams(toolCall.arguments).params;
 }
 
 function getDismissedToolCallId(entry: SessionEntry): string | undefined {

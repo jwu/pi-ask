@@ -243,11 +243,52 @@ function renderPersistentBackground(
 	return `${prefix} ${reopenedText} ${suffix}`;
 }
 
+interface PreviewOption {
+	description?: string;
+	label: string;
+	preview?: string;
+}
+
+// Keep only the last Markdown layout per live option. Pi's theme proxy
+// retains its identity when the underlying color palette changes.
+const previewCache = new WeakMap<
+	PreviewOption,
+	{
+		text: string;
+		width: number;
+		theme: Theme;
+		colors: Theme["colors"];
+		lines: readonly string[];
+	}
+>();
+
+function renderPreviewMarkdown(
+	option: PreviewOption,
+	text: string,
+	width: number,
+	theme: Theme
+): readonly string[] {
+	const cached = previewCache.get(option);
+	const colors = theme.colors;
+	if (
+		cached &&
+		cached.text === text &&
+		cached.width === width &&
+		cached.theme === theme &&
+		cached.colors === colors
+	) {
+		return cached.lines;
+	}
+	const lines = new Markdown(text, 0, 0, getMarkdownTheme()).render(width);
+	previewCache.set(option, { text, width, theme, colors, lines });
+	return lines;
+}
+
 function renderBox(
 	content: Array<{ text: string; color: ThemeColor }>,
 	width: number,
 	theme: Theme,
-	markdown?: string
+	option?: PreviewOption
 ): string[] {
 	const boxWidth = Math.max(UI_DIMENSIONS.boxMinWidth, width);
 	const innerWidth = Math.max(4, boxWidth - 2);
@@ -256,9 +297,9 @@ function renderBox(
 	const body = content.flatMap(({ text, color }) =>
 		wrapText(text, innerWidth).map((line) => theme.fg(color, line))
 	);
-	if (markdown) {
+	if (option?.preview) {
 		body.push(
-			...new Markdown(markdown, 0, 0, getMarkdownTheme()).render(innerWidth)
+			...renderPreviewMarkdown(option, option.preview, innerWidth, theme)
 		);
 	}
 	const border = theme.fg("accent", "│");
@@ -273,13 +314,7 @@ function renderBox(
 }
 
 export function renderPreviewPaneContent(
-	selectedOption:
-		| {
-				label: string;
-				description?: string;
-				preview?: string;
-		  }
-		| undefined,
+	selectedOption: PreviewOption | undefined,
 	theme: Theme,
 	width: number
 ): string[] {
@@ -298,7 +333,7 @@ export function renderPreviewPaneContent(
 	if (!selectedOption.preview) {
 		content.push({ text: NO_PREVIEW_TEXT, color: "dim" });
 	}
-	return renderBox(content, width, theme, selectedOption.preview);
+	return renderBox(content, width, theme, selectedOption);
 }
 
 export function mergeColumns(

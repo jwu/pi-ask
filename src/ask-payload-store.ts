@@ -1,6 +1,7 @@
 import type {
 	ExtensionAPI,
 	ExtensionContext,
+	SessionEntry,
 } from "@earendil-works/pi-coding-agent";
 import { Value } from "typebox/value";
 import { validateParams } from "./ask-tool-helpers.ts";
@@ -52,24 +53,28 @@ export function findLatestPayloadInCurrentBranch(
 	return { invalidMatchFound };
 }
 
-export function findPayloadForSourceEntry(
-	ctx: Pick<ExtensionContext, "sessionManager">,
-	sourceEntryId: string,
+export function createPayloadLookup(
+	branch: readonly SessionEntry[],
 	source: AskPayloadSource
-): AskPayloadEntryData | undefined {
-	for (const entry of [...ctx.sessionManager.getBranch()].reverse()) {
+) {
+	const byId = new Map<string, Partial<AskPayloadEntryData>[]>();
+	for (let index = branch.length - 1; index >= 0; index--) {
+		const entry = branch[index];
 		if (!isAskPayloadEntry(entry)) {
 			continue;
 		}
 		const data = entry.data;
-		if (data?.source !== source || data.sourceEntryId !== sourceEntryId) {
+		if (data?.source !== source || typeof data.sourceEntryId !== "string") {
 			continue;
 		}
-		if (isValidAskPayloadData(data)) {
-			return data;
+		const matches = byId.get(data.sourceEntryId);
+		if (matches) {
+			matches.push(data);
+		} else {
+			byId.set(data.sourceEntryId, [data]);
 		}
 	}
-	return;
+	return (id: string) => byId.get(id)?.find(isValidAskPayloadData);
 }
 
 function isAskPayloadEntry(entry: unknown): entry is {

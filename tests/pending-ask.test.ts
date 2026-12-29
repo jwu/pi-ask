@@ -125,6 +125,35 @@ function scannerContext(branch: unknown[]) {
 	return { sessionManager: { getBranch: () => branch } } as never;
 }
 
+test("pending scan reads one branch and uses the newest valid matching payload", () => {
+	let reads = 0;
+	const branch = [
+		askToolCall("target"),
+		storedPayload("target", { ...params, title: "Old" }),
+		storedPayload("target"),
+		storedPayload("target", params, 99),
+		{
+			...storedPayload("target"),
+			data: {
+				...storedPayload("target").data,
+				source: "answer-extraction",
+				params: { ...params, title: "Other" },
+			},
+		},
+		...Array.from({ length: 100 }, (_, i) => askToolCall(`invalid-${i}`, {})),
+	];
+	const pending = findPendingAskToolCall({
+		sessionManager: {
+			getBranch() {
+				reads++;
+				return branch;
+			},
+		},
+	} as never);
+	assert.deepEqual(pending, { params, toolCallId: "target" });
+	assert.equal(reads, 1);
+});
+
 test("pending ask scan selects the newest unresolved ask_user call", () => {
 	const pending = findPendingAskToolCall(
 		scannerContext([
