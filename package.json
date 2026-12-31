@@ -48,8 +48,7 @@
     ]
   },
   "publishConfig": {
-    "access": "public",
-    "provenance": false
+    "access": "public"
   },
   "release": {
     "repositoryUrl": "https://github.com/jwu/pi-ask.git",

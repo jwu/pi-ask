@@ -287,7 +287,7 @@ Recommended flow:
 pnpm commit
 ```
 
-Releases are cut locally with `semantic-release` with `vX.Y.Z` tags; see [`docs/releasing.md`](docs/releasing.md) for the full flow.
+Run the Release workflow manually on `main` to publish via npm OIDC. See [`docs/releasing.md`](docs/releasing.md) for the `vX.Y.Z` release process.
 
 ## Project layout
 
